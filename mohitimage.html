@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Image-Generator Tool</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+      color: #333;
+      text-align: center;
+      padding: 40px 20px;
+      margin: 0;
+      min-height: 100vh;
+    }
+    .container {
+      max-width: 800px;
+      margin: 0 auto;
+      background: white;
+      border-radius: 16px;
+      padding: 30px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+    }
+    h1 {
+      color: #2c3e50;
+      margin-bottom: 10px;
+    }
+    p {
+      color: #7f8c8d;
+      margin-bottom: 20px;
+    }
+    input, select, button {
+      padding: 12px;
+      margin: 10px;
+      border: none;
+      border-radius: 8px;
+      font-size: 16px;
+      outline: none;
+    }
+    input {
+      width: 70%;
+      background: #f8f9fa;
+      border: 1px solid #ddd;
+    }
+    select {
+      width: 20%;
+      background: #f8f9fa;
+    }
+    button {
+      background-color: #6a11cb;
+      color: white;
+      cursor: pointer;
+      transition: 0.3s;
+      font-weight: 600;
+    }
+    button:hover {
+      background-color: #5a10b5;
+      transform: translateY(-2px);
+    }
+    .btn-secondary {
+      background-color: #9b59b6;
+    }
+    .loader {
+      border: 5px solid #f3f3f3;
+      border-top: 5px solid #6a11cb;
+      border-radius: 50%;
+      width: 50px;
+      height: 50px;
+      animation: spin 1s linear infinite;
+      margin: 20px auto;
+      display: none;
+    }
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+    img {
+      margin: 20px auto;
+      max-width: 90%;
+      max-height: 500px;
+      border-radius: 12px;
+      box-shadow: 0 6px 15px rgba(0,0,0,0.15);
+      display: none;
+    }
+    #downloadBtn {
+      display: none;
+      background-color: #27ae60;
+      margin-top: 10px;
+    }
+    #downloadBtn:hover {
+      background-color: #219653;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <h1>Image Generator Tool</h1>
+    <p>क्या बनवाना चाहते हैं? (अंग्रेजी में लिखें)</p>
+
+    <input type="text" id="promptInput" placeholder="जैसे: a futuristic city on Mars" />
+
+    <select id="sizeSelect">
+      <option value="800x600">मध्यम (800x600)</option>
+      <option value="512x512">छोटा (512x512)</option>
+      <option value="1024x1024">बड़ा (1024x1024)</option>
+    </select>
+
+    <button onclick="generateImage()">इमेज बनाएं</button>
+    <button class="btn-secondary" onclick="randomPrompt()">रैंडम प्रॉम्प्ट</button>
+
+    <div class="loader" id="loader"></div>
+    <img id="outputImage" alt="इमेज यहाँ दिखेगी" />
+
+    <button id="downloadBtn" onclick="downloadImage()">इमेज डाउनलोड करें</button>
+  </div>
+
+  <script>
+    const prompts = [
+      "a cat wearing sunglasses",
+      "a futuristic city on Mars",
+      "a dog flying a spaceship",
+      "a rainbow over a mountain",
+      "a robot dancing in the rain",
+      "a magical forest with glowing trees"
+    ];
+
+    function randomPrompt() {
+      const random = prompts[Math.floor(Math.random() * prompts.length)];
+      document.getElementById("promptInput").value = random;
+    }
+
+    function generateImage() {
+      const prompt = document.getElementById("promptInput").value.trim();
+      const size = document.getElementById("sizeSelect").value;
+      const [width, height] = size.split("x");
+      const img = document.getElementById("outputImage");
+      const loader = document.getElementById("loader");
+      const downloadBtn = document.getElementById("downloadBtn");
+
+      if (!prompt) {
+        alert("कृपया कुछ लिखें!");
+        return;
+      }
+
+      const encodedPrompt = encodeURIComponent(prompt);
+      // 🔥 लोगो हटाया गया + बेहतर मॉडल
+      const imageUrl = `https://image.pollinations.ai/prompt/${encodedPrompt}?width=${width}&height=${height}&model=flux&nologo=true`;
+
+      loader.style.display = "block";
+      img.style.display = "none";
+      downloadBtn.style.display = "none";
+
+      img.onload = () => {
+        loader.style.display = "none";
+        img.style.display = "block";
+        downloadBtn.style.display = "inline-block";
+      };
+
+      img.onerror = () => {
+        loader.style.display = "none";
+        alert("इमेज लोड करने में त्रुटि! कृपया फिर कोशिश करें।");
+      };
+
+      img.src = imageUrl;
+    }
+
+    // ✅ यहाँ फाइल का नाम बदला गया है
+    function downloadImage() {
+      const img = document.getElementById("outputImage");
+      const link = document.createElement("a");
+      link.href = img.src;
+      link.download = "Digital Mohit Image Generator Tool.jpg";  // ✅ नाम बदल दिया गया
+      link.click();
+    }
+  </script>
+
+</body>
+</html>
