@@ -1,0 +1,55 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Public food DB: read allowed to all, create only via authenticated users (with moderation)
+    match /foods/{foodId} {
+      allow read: if true;
+      allow create: if request.auth != null && request.resource.data.userGenerated == true;
+      allow update, delete: if false; // only allow via cloud functions/admin for moderation
+    }
+
+    // Barcodes: read public, writes restricted
+    match /barcodes/{barcode} {
+      allow read: if true;
+      allow write: if false;
+    }
+
+    // Users: only user can read/write their profile
+    match /users/{userId} {
+      allow read, write: if request.auth != null && request.auth.uid == userId;
+    }
+
+    // Meal logs: user can read/write their own logs
+    // Using a top-level collection for scalability as suggested.
+    match /mealLogs/{logId} {
+      allow create: if request.auth != null && request.resource.data.userId == request.auth.uid;
+      allow read: if request.auth != null && resource.data.userId == request.auth.uid;
+      allow update, delete: if request.auth != null && resource.data.userId == request.auth.uid;
+    }
+
+    // Recipes: read public, create user-generated with moderation
+    match /recipes/{recipeId} {
+      allow read: if true;
+      allow create: if request.auth != null && request.resource.data.authorId == request.auth.uid;
+      allow update, delete: if false; // moderation by admin functions
+    }
+
+    // Daily summaries are managed by cloud functions. Clients should only be able to read their own.
+    match /dailySummaries/{summaryId} {
+      allow read: if request.auth != null && resource.data.userId == request.auth.uid;
+      allow write: if false; // Only backend can write
+    }
+
+    // Moderation queue: only admins (custom claims) can read/write
+    match /moderationQueue/{taskId} {
+      allow read, write: if request.auth != null && request.auth.token.admin == true;
+    }
+
+    // Notifications: server writes; users read their own
+    match /notifications/{notifId} {
+      allow create: if false; // only server-admin
+      allow read: if request.auth != null && resource.data.userId == request.auth.uid;
+    }
+  }
+}
